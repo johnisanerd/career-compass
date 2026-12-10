@@ -36,15 +36,14 @@ export async function fetchJobsFromApify({
     throw new Error("NO_APIFY_TOKEN");
   }
 
-  // Apify LinkedIn Jobs Scraper actor run endpoint
-  const actorId = "apify~linkedin-jobs-scraper";
+  // Apify LinkedIn Jobs actor run endpoint
+  const actorId = "johnvc~linkedin-jobs-api";
   const url = `https://api.apify.com/v2/acts/${actorId}/run-sync-get-dataset-items?token=${encodeURIComponent(apiKey.trim())}`;
 
   const payload = {
-    title: query,
+    keyword: query,
     location: location,
-    publishedAt: "",
-    rows: maxItems,
+    maxJobs: maxItems,
   };
 
   const response = await fetch(url, {
@@ -77,8 +76,8 @@ export async function fetchJobsFromApify({
       location: item.location || location || "Remote / All India",
       workType: item.contractType === "Remote" ? "Remote" : item.contractType === "Hybrid" ? "Hybrid" : "Full-time",
       salary: item.salary || "₹6.5 LPA – ₹14.0 LPA",
-      experience: item.experienceLevel || "1 - 4 Years",
-      postedAgo: item.postedAt || "Just now (Apify Scraped)",
+      experience: item.seniorityLevel || item.experienceLevel || "1 - 4 Years",
+      postedAgo: item.postedAgo || item.postedAt || "Just now (Apify Scraped)",
       logoBg: "bg-blue-600",
       logoInitial: comp.charAt(0).toUpperCase(),
       tags: [query, "Apify Live", item.location || "India"].filter(Boolean),
